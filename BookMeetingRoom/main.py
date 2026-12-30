@@ -29,10 +29,10 @@ def create_room(room_id: int, room_data: RoomType):
 
     new_room = {
         'id' : new_id,
-        'capability' : room_data['capability'],
-        'price' : room_data['price'],
-        'features' : room_data['features'],
-        'is_booked' : room_data['is_booked']
+        'capability' : room_data.capability,
+        'price' : room_data.price,
+        'features' : room_data.features,
+        'is_booked' : room_data.is_booked
     }
 
     rooms.append(new_room)
