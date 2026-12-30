@@ -7,6 +7,13 @@ class RoomType(BaseModel):
     capacity: int
     price: int
     features : list | None = None
+    
+class UserType(BaseModel):
+    Name : str
+    Age : int
+    Booked_room : RoomType
+    username : str
+    password : str
 
 rooms = [
     {'id' : 1 , 'capacity' : 7 , 'price' : 7500 , 'features':['Drinks' , 'WiFi' , '24-hour'], 'is_booked' : False},
@@ -15,9 +22,9 @@ rooms = [
 ]
 
 users = [
-    {'id' : 1 , 'Name' : 'Alice' , 'Age' : 18 , 'Booked_room' : None},
-    {'id' : 2 , 'Name' : 'Mike' , 'Age' : 36 , 'Booked_room' : None},
-    {'id' : 3 , 'Name' : 'Joe' , 'Age' : 44 , 'Booked_room' : None}
+    {'id' : 1 , 'Name' : 'Alice' , 'Age' : 18 , 'Booked_room' : None , 'username' : 'GirlTest1', 'password' : 'qwerty'},
+    {'id' : 2 , 'Name' : 'Mike' , 'Age' : 36 , 'Booked_room' : None , 'username' : 'BoyTest1', 'password' : '654321'},
+    {'id' : 3 , 'Name' : 'Joe' , 'Age' : 44 , 'Booked_room' : None, 'username' : 'BoyTest2', 'password' : '123456'}
 ]
 
 @app.get("/")
@@ -26,7 +33,11 @@ def read_root():
 
 @app.get("/rooms/{room_id}")
 def check_room(room_id: int):
-    return rooms[room_id]
+    for room in rooms:
+        if room['id'] == room_id:
+            return room
+        else:
+            return {'message' : f'Room with id {room_id} not found.'}
 
 @app.get("/rooms/")
 def all_rooms(check_booked: bool):
@@ -71,3 +82,31 @@ def update_room(room_id: int, room_data: RoomType):
             room['is_booked'] = room_data.is_booked
             return {'message' : f'Room with id {room_id} has been updated'}
     return {'message' : f'Room with id {room_id} not found.'}
+
+@app.get("/users/{username}")
+def user_login(username: str , password : str):
+    for user in users:
+        if user['username'] == username:
+            if user['password'] == password:
+                return user
+            else:
+                return {'message' : 'Incorrect password'}
+        else:
+            return {'message' : 'Incorrect username'}
+        
+@app.post("/users/{username}")
+def user_signin(user_data: UserType):
+    new_id = max(user['id'] for user in users) + 1
+    
+    new_user = {
+        'id' : new_id,
+        'Name' : user_data.Name,
+        'Age' : user_data.Age,
+        'username' : user_data.username,
+        'password' : user_data.passwords,
+        'Booked_room' : user_data.Booked_room
+    }
+    
+    users.append(new_user)
+    
+    return new_user
