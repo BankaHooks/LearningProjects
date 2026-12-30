@@ -4,15 +4,14 @@ from pydantic import BaseModel
 app = FastAPI()
 
 class RoomType(BaseModel):
-    capability: int
+    capacity: int
     price: int
-    is_booked : bool
     features : list | None = None
 
 rooms = [
-    {'id' : 1 , 'capability' : 7 , 'price' : 7500 , 'features':['Drinks' , 'WiFi' , '24-hour'], 'is_booked' : False},
-    {'id' : 2 , 'capability' : 15 , 'price' : 15000 , 'features':['Drinks' , 'WiFi'], 'is_booked' : False},
-    {'id' : 3 , 'capability' : 10 , 'price' : 8750 , 'features':['Drinks' , 'WiFi' , '24-hour'], 'is_booked' : False}
+    {'id' : 1 , 'capacity' : 7 , 'price' : 7500 , 'features':['Drinks' , 'WiFi' , '24-hour'], 'is_booked' : False},
+    {'id' : 2 , 'capacity' : 15 , 'price' : 15000 , 'features':['Drinks' , 'WiFi'], 'is_booked' : False},
+    {'id' : 3 , 'capacity' : 10 , 'price' : 8750 , 'features':['Drinks' , 'WiFi' , '24-hour'], 'is_booked' : False}
 ]
 
 users = [
@@ -37,12 +36,12 @@ def all_rooms(check_booked: bool):
         return rooms
 
 @app.post("/rooms/{room_id}")
-def create_room(room_id: int, room_data: RoomType):
-    new_id = max(room['room_id'] for room in rooms) + 1
+def create_room(room_data: RoomType):
+    new_id = max(room['id'] for room in rooms) + 1
 
     new_room = {
         'id' : new_id,
-        'capability' : room_data.capability,
+        'capacity' : room_data.capacity,
         'price' : room_data.price,
         'features' : room_data.features,
         'is_booked' : room_data.is_booked
@@ -66,7 +65,7 @@ def delete_room(room_id: int):
 def update_room(room_id: int, room_data: RoomType):
     for room in rooms:
         if room['id'] == room_id:
-            room['capability'] = room_data.capability
+            room['capacity'] = room_data.capacity
             room['price'] = room_data.price
             room['features'] = room_data.features
             room['is_booked'] = room_data.is_booked
