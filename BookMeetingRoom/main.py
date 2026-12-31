@@ -110,3 +110,34 @@ def user_signin(user_data: UserType):
     users.append(new_user)
     
     return new_user
+
+@app.get("/users/{username}")
+def check_booked(username: str):
+    for user in users:
+        if user['username'] == username:
+            if user['Booked_room'] is not None:
+                return user['Booked_room']
+            else:
+                return {'message' : f'User with username {username} has no booked room.'}
+            
+@app.put("/rooms/{room_id}/book")
+def book_room(room_id: int):
+    for room in rooms:
+        if room['id'] == room_id:
+            if room['is_booked'] == False:
+                room['is_booked'] = True
+                return {'message' : f'Room with id {room_id} has been booked.'}
+            else:
+                return {'message' : f'Room with id {room_id} is already booked.'}
+    return {'message' : f'Room with id {room_id} not found.'}
+
+@app.put("/rooms/{room_id}/unbook")
+def cancel_book(room_id: int):
+    for room in rooms:
+        if room['id'] == room_id:
+            if room['is_booked'] == True:
+                room['is_booked'] = False
+                return {'message' : f'Room with id {room_id} has been unbooked.'}
+            else:
+                return {'message' : f'Room with id {room_id} is not booked.'}
+    return {'message' : f'Room with id {room_id} not found.'}
