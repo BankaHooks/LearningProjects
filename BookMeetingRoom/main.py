@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI , HTTPException
 from pydantic import BaseModel
 
 app = FastAPI()
@@ -18,7 +18,7 @@ class UserType(BaseModel):
 rooms = [
     {'id' : 1 , 'capacity' : 7 , 'price' : 7500 , 'features':['Drinks' , 'WiFi' , '24-hour'], 'is_booked' : False},
     {'id' : 2 , 'capacity' : 15 , 'price' : 15000 , 'features':['Drinks' , 'WiFi'], 'is_booked' : False},
-    {'id' : 3 , 'capacity' : 10 , 'price' : 8750 , 'features':['Drinks' , 'WiFi' , '24-hour'], 'is_booked' : False}
+    {'id' : 3 , 'capacity' : 10 , 'price' : 8750 , 'features':['Drinks' , 'WiFi' , '24-hour'], 'is_booked' : True}
 ]
 
 users = [
@@ -36,11 +36,10 @@ def check_room(room_id: int):
     for room in rooms:
         if room['id'] == room_id:
             return room
-        else:
-            return {'message' : f'Room with id {room_id} not found.'}
+    raise HTTPException(status_code=404, detail=f'Room with id {room_id} not found.')
 
 @app.get("/rooms/")
-def all_rooms(check_booked: bool):
+def all_rooms(check_booked: bool = True):
     if check_booked == True:
         return [room for room in rooms if room['is_booked'] == False]
     else:
@@ -69,7 +68,7 @@ def delete_room(room_id: int):
         if room['id'] == room_id:
             rooms.remove(room)
             return {'message' : f'Room with id {room_id} has been deleted'}
-    return {'message' : f'Room with id {room_id} not found.'}
+    raise HTTPException(status_code=404, detail=f'Room with id {room_id} not found.')
 
 
 @app.put("/rooms/{room_id}")
@@ -81,7 +80,7 @@ def update_room(room_id: int, room_data: RoomType):
             room['features'] = room_data.features
             room['is_booked'] = room_data.is_booked
             return {'message' : f'Room with id {room_id} has been updated'}
-    return {'message' : f'Room with id {room_id} not found.'}
+    raise HTTPException(status_code=404, detail=f'Room with id {room_id} not found.')
 
 @app.get("/users/{username}")
 def user_login(username: str , password : str):
@@ -129,7 +128,7 @@ def book_room(room_id: int):
                 return {'message' : f'Room with id {room_id} has been booked.'}
             else:
                 return {'message' : f'Room with id {room_id} is already booked.'}
-    return {'message' : f'Room with id {room_id} not found.'}
+    raise HTTPException(status_code=404, detail=f'Room with id {room_id} not found.')
 
 @app.put("/rooms/{room_id}/unbook")
 def cancel_book(room_id: int):
@@ -140,4 +139,4 @@ def cancel_book(room_id: int):
                 return {'message' : f'Room with id {room_id} has been unbooked.'}
             else:
                 return {'message' : f'Room with id {room_id} is not booked.'}
-    return {'message' : f'Room with id {room_id} not found.'}
+    raise HTTPException(status_code=404, detail=f'Room with id {room_id} not found.')
