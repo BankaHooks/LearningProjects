@@ -109,7 +109,7 @@ def user_signin(user_data: UserType):
         'Name' : user_data.Name,
         'Age' : user_data.Age,
         'username' : user_data.username,
-        'password' : user_data.passwords,
+        'password' : user_data.password,
         'Booked_room' : user_data.Booked_room
     }
     
@@ -128,14 +128,14 @@ def check_booked(username: str):
             
 @app.put("/rooms/{room_id}/book")
 def book_room(room_id: int):
-    for room in rooms:
         if room['id'] == room_id:
-            if room['is_booked'] == False:
-                room['is_booked'] = True
-                return {'message' : f'Room with id {room_id} has been booked.'}
-            else:
-                return {'message' : f'Room with id {room_id} is already booked.'}
-    raise HTTPException(status_code=404, detail=f'Room with id {room_id} not found.')
+            for room in rooms:
+                if room['is_booked'] == False:
+                    room['is_booked'] = True
+                    return {'message' : f'Room with id {room_id} has been booked.'}
+                else:
+                    return {'message' : f'Room with id {room_id} is already booked.'}
+        raise HTTPException(status_code=404, detail=f'Room with id {room_id} not found.')
 
 @app.put("/rooms/{room_id}/unbook")
 def cancel_book(room_id: int):
