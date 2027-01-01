@@ -1,13 +1,20 @@
 from fastapi import FastAPI , HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 app = FastAPI()
 
 class RoomType(BaseModel):
     capacity: int
     price: int
-    features : list | None = None
+    features : list[str] = Field(default_factory=list)
+    is_booked : bool = False
     
+class UpdateRoom(BaseModel):
+    capacity: int | None = None
+    price: int | None = None
+    features : list | None = None
+    is_booked : bool | None = None
+
 class UserType(BaseModel):
     Name : str
     Age : int
@@ -71,16 +78,16 @@ def delete_room(room_id: int):
     raise HTTPException(status_code=404, detail=f'Room with id {room_id} not found.')
 
 
-@app.put("/rooms/{room_id}")
-def update_room(room_id: int, room_data: RoomType):
-    for room in rooms:
-        if room['id'] == room_id:
-            room['capacity'] = room_data.capacity
-            room['price'] = room_data.price
-            room['features'] = room_data.features
-            room['is_booked'] = room_data.is_booked
-            return {'message' : f'Room with id {room_id} has been updated'}
-    raise HTTPException(status_code=404, detail=f'Room with id {room_id} not found.')
+@app.patch("/rooms/{room_id}")
+def update_room(room_id: int, room_update: UpdateRoom):
+    room_to_update = next((room for room in rooms if room['id'] == room_id))
+    
+    if not room_to_update:
+        raise HTTPException(status_code=404, detail=f'Room with id {room_id} not found.')
+                
+    updated_room_data = room_update.model_dump(exclude_unset=True)
+    room_to_update.update(updated_room_data)
+    return room_to_update
 
 @app.get("/users/{username}")
 def user_login(username: str , password : str):
